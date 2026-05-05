@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Terminal dark theme - always dark */
+  --background: #16161a;
+  --surface: #1e1e23;
+  --surface-2: #26262d;
+  --surface-3: #2e2e37;
+  --foreground: #f0f0f2;
+  --muted-foreground: #9da3ae;
+  --border: #32323c;
+  --border-bright: #46464f;
+
+  /* Brand accents */
+  --green: #00c853;
+  --green-dim: #00c85326;
+  --green-text: #4ade80;
+  --red: #ff3b30;
+  --red-dim: #ff3b3026;
+  --red-text: #f87171;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --blue-dim: #3b82f626;
+
+  /* Recharts */
+  --chart-ratio: #3b82f6;
+  --chart-median: #a3a3a3;
+  --chart-band1: rgba(59,130,246,0.15);
+  --chart-band2: rgba(59,130,246,0.07);
+
+  /* Shadcn compat tokens */
+  --card: #1e1e23;
+  --card-foreground: #f0f0f2;
+  --popover: #26262d;
+  --popover-foreground: #f0f0f2;
+  --primary: #00c853;
+  --primary-foreground: #000000;
+  --secondary: #26262d;
+  --secondary-foreground: #f0f0f2;
+  --muted: #26262d;
+  --accent: #26262d;
+  --accent-foreground: #f0f0f2;
+  --destructive: #ff3b30;
+  --destructive-foreground: #ffffff;
+  --input: #26262d;
+  --ring: #00c853;
+  --radius: 0.25rem;
+}
+
+@theme inline {
+  --font-sans: 'IBM Plex Mono', 'Geist Mono', monospace;
+  --font-mono: 'IBM Plex Mono', 'Geist Mono', monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border-bright: var(--border-bright);
+  --color-green: var(--green);
+  --color-green-dim: var(--green-dim);
+  --color-green-text: var(--green-text);
+  --color-red: var(--red);
+  --color-red-dim: var(--red-dim);
+  --color-red-text: var(--red-text);
+  --color-amber: var(--amber);
+  --color-blue: var(--blue);
+  --color-blue-dim: var(--blue-dim);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-mono;
+  }
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--surface);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-bright);
+    border-radius: 2px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+}
