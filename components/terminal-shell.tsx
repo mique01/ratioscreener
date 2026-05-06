@@ -106,7 +106,7 @@ export default function TerminalShell() {
             <div className="flex items-center gap-1.5">
               <div className="w-1.5 h-1.5 bg-[#00c853] rounded-full animate-pulse" />
               <span className="text-[10px] text-muted-foreground hidden sm:block">
-                MOCK DATA
+                LIVE DATA
               </span>
             </div>
             <span className="text-[10px] text-muted-foreground">
@@ -114,7 +114,7 @@ export default function TerminalShell() {
             </span>
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
               <Radio size={10} />
-              <span className="hidden sm:block">Preparado para API</span>
+              <span className="hidden sm:block">Conectado a backend Python</span>
             </div>
           </div>
         </div>

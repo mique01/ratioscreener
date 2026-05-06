@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from "react"
 import { SavedRatio, Trade } from "@/lib/types"
-import { generateRatioForPair } from "@/lib/mock-data"
 import RatioCard from "./ratio-card"
 import AddOperationModal from "./add-operation-modal"
 import { SlidersHorizontal, Zap, LayoutGrid } from "lucide-react"
@@ -18,16 +17,6 @@ interface TabScreenerProps {
 type FilterType = "all" | "overbought" | "oversold"
 type SortType = "abs-z" | "z-asc" | "z-desc" | "name"
 
-function getCombinations(assets: string[]): [string, string][] {
-  const pairs: [string, string][] = []
-  for (let i = 0; i < assets.length; i++) {
-    for (let j = i + 1; j < assets.length; j++) {
-      pairs.push([assets[i], assets[j]])
-    }
-  }
-  return pairs
-}
-
 export default function TabScreener({
   ratios,
   onSaveRatio,
@@ -40,22 +29,75 @@ export default function TabScreener({
   const [sort, setSort] = useState<SortType>("abs-z")
   const [generating, setGenerating] = useState(false)
   const [operationTarget, setOperationTarget] = useState<SavedRatio | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
-  function handleGenerate() {
+  async function handleGenerate() {
     const assets = assetInput
       .split(/[,\s]+/)
       .map((s) => s.trim().toUpperCase())
       .filter(Boolean)
-    if (assets.length < 2) return
 
+    if (assets.length < 2) {
+      setError("Debes ingresar al menos 2 tickers")
+      return
+    }
+
+    setError(null)
     setGenerating(true)
-    const pairs = getCombinations(assets)
-    pairs.forEach(([a, b], i) => {
-      const seed = (a.charCodeAt(0) * 13 + b.charCodeAt(0) * 7 + i) % 100
-      const ratio = generateRatioForPair(a, b, seed)
-      onSaveRatio(ratio)
-    })
-    setTimeout(() => setGenerating(false), 300)
+
+    try {
+      const response = await fetch(`/api/screener?tickers=${encodeURIComponent(assets.join(","))}`)
+      const payload = await response.json()
+
+      if (!response.ok) {
+        throw new Error(payload.error ?? "Error al generar ratios")
+      }
+
+      type ScreenerItem = {
+        pair: string
+        ratio: number
+        median: number
+        std: number
+        zscore: number
+      }
+
+      const rows: ScreenerItem[] = payload.results ?? []
+      rows.forEach((row) => {
+        const [assetA, assetB] = row.pair.split("/")
+        const id = `${assetA.toLowerCase()}-${assetB.toLowerCase()}`
+        onSaveRatio({
+          id,
+          assetA,
+          assetB,
+          stats: {
+            current: row.ratio,
+            median: row.median,
+            stdDev: row.std,
+            zScore: row.zscore,
+            meanReversionPct: 0,
+            avgReversionDays: 0,
+            avgTradeReturn: 0,
+            upper2: row.median + row.std * 2,
+            lower2: row.median - row.std * 2,
+            upper1: row.median + row.std,
+            lower1: row.median - row.std,
+            totalSignals: 0,
+            winRate: 0,
+            avgMaxReturn: 0,
+            avgDaysToTarget: 0,
+            levelStats: [],
+            signals: [],
+          },
+          history: [],
+          trades: [],
+          savedAt: new Date().toISOString(),
+        })
+      })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error desconocido")
+    } finally {
+      setGenerating(false)
+    }
   }
 
   const filteredAndSorted = useMemo(() => {
@@ -110,6 +152,9 @@ export default function TabScreener({
         <p className="text-[10px] text-[#3a3a3a] mt-2">
           Se generarán todas las combinaciones posibles entre los activos ingresados
         </p>
+        {error && (
+          <p className="text-[10px] text-red-400 mt-2">{error}</p>
+        )}
       </div>
 
       {/* Filters & Summary */}
